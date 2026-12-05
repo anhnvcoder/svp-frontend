@@ -14,7 +14,7 @@
 # same commit builds from the same base on the machine and in CI, and Renovate proposes each new digest as a reviewed
 # change. The Node major (26, also in the runtime image's name below) moves with .nvmrc and engines of package.json in
 # one Renovate pull request.
-FROM node:26-trixie@sha256:f8e5d4bb28fa55c74f1345166a082a10b7c68f22304350c1ce0d18358ae94996 AS build
+FROM node:26-trixie@sha256:6d0ae40489ede3f88e546051a5cfb39e4f84390909f8966590da1956b37ad65c AS build
 WORKDIR /src
 ENV NEXT_TELEMETRY_DISABLED=1
 
