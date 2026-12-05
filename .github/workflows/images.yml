@@ -280,7 +280,7 @@ jobs:
 
   promote:
     # Promotes web, copied to ECR stg and verified there, to stg in svp-gitops: a bot commit on bot/promote-stg-web, a
-    # pull request with auto-merge once gitops-ok is green (no code owner owns envs/stg/); never envs/stg/charts.yaml.
+    # pull request merged once gitops-ok is green (no code owner owns envs/stg/); never envs/stg/charts.yaml.
     # Environment promote (main only) holds the key of the App on svp-gitops alone, a one-hour token; no pull request
     # job names it. The step refuses a run older than the release stg names (by ancestry), so stg never moves back.
     needs: [plan, ecr-copy]
@@ -288,7 +288,8 @@ jobs:
       ${{ !cancelled() && needs.plan.outputs.mode == 'build' && needs.plan.outputs.has_images == 'true'
       && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # promote_merge waits up to 20 minutes for the pull request to merge.
+    timeout-minutes: 30
     environment: promote
     permissions:
       contents: read
@@ -313,7 +314,7 @@ jobs:
           repositories: svp-gitops
           permission-contents: write
           permission-pull-requests: write
-      - name: Rebuild bot/promote-stg-web in svp-gitops, open or update its pull request, turn on auto-merge
+      - name: Rebuild bot/promote-stg-web in svp-gitops, open or update its pull request, merge it
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           RUN_COMMIT: ${{ github.sha }}
@@ -321,8 +322,8 @@ jobs:
         run: |
           set -euo pipefail
           # yq_ runs the yq of YQ_IMAGE (digest-pinned in the backend's Makefile) without network: the runner's own yq
-          # changes unseen with the runner image, and this step writes the deployment repository. Also promote_open_pr
-          # and promote_image_row (the row of the pull request's table). Sourcing it only defines things.
+          # changes unseen with the runner image, and this step writes the deployment repository. Also promote_open_pr,
+          # promote_image_row (the row of the pull request's table) and promote_merge. Sourcing it only defines things.
           . .backend/deploy/ci/common.sh
           # After the source: its own fail would print no annotation.
           fail() { echo "::error::$*" >&2; exit 1; }
@@ -418,7 +419,7 @@ jobs:
             now=$(gh pr create --repo "$repo" --base main --head "$branch" --title "$title" --body "$body")
             now=${now##*/}
           fi
-          gh pr merge "$now" --repo "$repo" --auto --squash --match-head-commit "$(git rev-parse HEAD)"
+          promote_merge "$repo" "$now" "$(git rev-parse HEAD)"
 
   rescan:
     # Every web digest svp-gitops names is scanned again per manifest, its vuln attestation replaced, then in the ECR of
