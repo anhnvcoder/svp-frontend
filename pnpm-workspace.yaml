@@ -37,8 +37,8 @@ allowBuilds:
 ignoredOptionalDependencies:
   - sharp
 # Patched versions of packages that only dev tooling (@lhci/cli of make lighthouse, eslint) pulls in, while its own
-# dependencies still accept the vulnerable ones; none of them reaches the web image. Each is scoped to the parent that asks for it, so no other
-# dependent moves with it.
+# dependencies still accept the vulnerable ones; none of them reaches the web image. Each is scoped to the parent that
+# asks for it, so no other dependent moves with it.
 
 # A key names the parent without a version: pnpm silently skips an override whose parent version no longer matches,
 # which would lose the fix with a green frozen install. The child carries the range of requests that no fixed release
