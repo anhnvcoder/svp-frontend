@@ -51,7 +51,7 @@ overrides:
   "express>body-parser@<1.20.9": 1.20.9
   # CVE-2026-137199: fixed in 7.1.0, a minor of the same 7.x line with the same dependencies; eslint (a development
   # dependency, never in the image) asks for ^7.0.6, which the fix satisfies.
-  "eslint>cross-spawn@<7.1.0": 7.1.0
+  "eslint>cross-spawn@<7.1.1": 7.1.1
 minimumReleaseAgeExclude:
   # Renovate security update: next@16.4.5
   - next@16.4.5
