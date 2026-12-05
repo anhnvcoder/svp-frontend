@@ -244,8 +244,8 @@ không bao giờ ghi:
 công cụ của repo). Image chạy server standalone của Next trên Node distroless; source map trình duyệt không vào image, nằm ở stage
 `sourcemaps` (`make sourcemaps`, `make k8s-sourcemaps` tải lên GlitchTip của stack local). Build, quét, ký image phát hành chạy trong CI
 của repo này bằng composite action của backend ở `.backend-commit`; bản đã ký được chép cùng digest sang ECR stg (`deploy/ci/ecr-copy.sh` ở
-commit ghim); promote lên stg là bước `yq` + `gh` của chính job `promote` (helper `yq_`, `promote_open_pr`, `promote_image_row` của
-`deploy/ci/common.sh` ở commit ghim).
+commit ghim); promote lên stg là bước `yq` + `gh` của chính job `promote` (helper `yq_`, `promote_open_pr`, `promote_image_row`,
+`promote_merge` của `deploy/ci/common.sh` ở commit ghim).
 
 Build image:
 
@@ -344,8 +344,7 @@ Từng workflow, ruleset và Renovate:
   trên `svp-gitops`: clone `svp-gitops`, dựng nhánh `bot/promote-stg-web` một commit của bot trên `main`, `yq_ -i` (yq theo
   `YQ_IMAGE` ghim digest trong `Makefile` của backend ở `.backend-commit`, không mạng) đúng khối `image` của
   `envs/stg/images/web.yaml` (không bao giờ `envs/stg/charts.yaml`), từ chối commit cũ hơn bản web mà `main` hay PR đang mở ghi (so tổ
-  tiên), push `--force-with-lease`, `gh pr create`/`edit`, `gh pr merge --auto --squash --match-head-commit`: PR tự merge khi
-  `gitops-ok` xanh), `rescan`
+  tiên), push `--force-with-lease`, `gh pr create`/`edit`, rồi `promote_merge` chờ PR merge khi `gitops-ok` xanh), `rescan`
   (lịch hằng ngày: quét lại và attest lại bản web của repo này đang ở `envs/*/images/`, không đụng bản của backend, rồi làm mới bản sao ở
   ECR), `sarif`, check tổng `images-ok`.
   - Luồng: image `ghcr.io/anhnvcoder/svp-frontend/web` build mỗi lượt từ cả cây trên runner amd64 và arm64 gốc; image
@@ -372,7 +371,7 @@ Từng workflow, ruleset và Renovate:
     repository là repo này (`deploy/helm/svp-policy/files/sources.json` của `.backend/`), đẩy dưới prefix của nó, ký bằng identity của nó và từ
     chối chạy khi HEAD ở đây không là commit của lượt. Bước của composite action chạy trong job gọi nó, nên chứng chỉ keyless và build
     provenance mang tên workflow này, identity của nguồn `web`. Workflow chỉ nối job, quyền và artifact; ngoại lệ là job `promote`, có bước viết
-    ngay ở đây, dùng ba helper của `deploy/ci/common.sh` ở backend: `yq_`, `promote_open_pr`, `promote_image_row`.
+    ngay ở đây, dùng các helper của `deploy/ci/common.sh` ở backend: `yq_`, `promote_open_pr`, `promote_image_row`, `promote_merge`.
   - Quyền: chỉ job `promote` ghi vào repo khác. Environment `promote` (nhánh triển khai chỉ `main`) giữ khoá GitHub App `svp-web-promoter` cài
     riêng trên `svp-gitops`; job đổi khoá thành token một giờ cho `svp-gitops` với quyền `contents` và `pull-requests` write, thu hồi khi job kết
     thúc; `GITHUB_TOKEN` chỉ đọc repo này; không `id-token`, không `packages`. Không job PR nào gọi environment đó hay đọc secret. Role AWS đi
@@ -396,14 +395,18 @@ Từng workflow, ruleset và Renovate:
     `ecr-<image>` (cùng nội dung `release-<image>`), là thứ `promote` ghi vào `envs/stg/images/` của `svp-gitops`. `vuln` ở ECR quá hạn thì
     job đỏ và in lệnh dispatch rescan cho digest đó (mục `rescan`).
   - `promote`: dựng lại nhánh `bot/promote-stg-web` thành một commit của bot trên `main` ở đó, đặt khối `image` của `envs/stg/images/web.yaml` về
-    bản lượt này vừa ký (comment của file giữ nguyên), mở hay cập nhật PR và bật auto-merge; `svp-gitops` merge khi `gitops-ok` xanh, không cần
-    duyệt (không Code Owner nào giữ `envs/stg/`). Không bao giờ ghi `envs/stg/charts.yaml`: chart là của backend. Job chạy cả khi bước ký hay
-    `ecr-copy` lỗi, khi đó không có artifact `ecr-web` và không promote gì; chạy lại leg lỗi rồi chạy lại `promote` thì đi tiếp. Các lượt
+    bản lượt này vừa ký (comment của file giữ nguyên), mở hay cập nhật PR rồi chờ PR merge bằng `promote_merge`; `svp-gitops` merge khi
+    `gitops-ok` xanh, không cần duyệt (không Code Owner nào giữ `envs/stg/`). Không bao giờ ghi `envs/stg/charts.yaml`: chart là của
+    backend. Job chạy cả khi bước ký hay `ecr-copy` lỗi, khi đó không có artifact `ecr-web` và không promote gì; chạy lại leg lỗi
+    rồi chạy lại `promote` thì đi tiếp. Các lượt
     của `main` nối đuôi nhau (nhóm concurrency của build không bao giờ huỷ) nên lượt sau không promote trước
     lượt trước; bước từ chối lượt có commit cũ hơn bản `web` mà `main` của `svp-gitops` hay PR đang mở nêu (lượt chạy lại, dispatch một commit cũ),
     so bằng quan hệ tổ tiên chứ không bằng thời gian. `yq_` là yq của `YQ_IMAGE` (ghim digest trong `Makefile` của backend, không mạng): yq cài
     sẵn trên runner đổi theo image runner mà không ai thấy, trong khi bước này ghi vào repo triển khai. `promote_open_pr` tìm PR đang mở của app
     từ một nhánh, không bao giờ của fork; `gh` lỗi hay danh sách dài quá mức tin được thì lỗi. `promote_image_row` là dòng của bảng ở body PR.
+    `promote_merge` bật auto-merge (squash, đúng head vừa push) rồi chờ: auto-merge không kích dù GitHub báo PR merge được một lúc thì merge
+    trực tiếp theo luật của repo (không `--admin`); check bắt buộc đỏ, PR bị đóng hay quá hạn chờ thì job đỏ; lượt sau đã push head khác
+    thì lượt sau lo merge. Hạn chờ, nhịp đọc nằm trong hàm (`deploy/ci/common.sh` ở commit ghim).
     `source` file đó chỉ định nghĩa hàm, không chạy gì.
   - `rescan` (lịch hằng ngày, hay dispatch với `rescan=true`): mỗi digest `web` của repo này mà `svp-gitops` nêu (`envs/*/images/` ở `main`, ở PR
     đang mở `bot/promote-stg-web` và ở PR promote prd đang mở của backend) được quét lại theo từng manifest; attestation `vuln` được thay bằng

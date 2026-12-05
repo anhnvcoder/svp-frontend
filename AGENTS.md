@@ -21,8 +21,9 @@ Quy ước chung (ngôn ngữ, tài liệu timeless, ADR, comment, Git, repo pub
   gì trong đó. Harness của stack (compose, cluster, xoá khoá rate limit) đọc từ bản clone backend của workspace (`SVP_BACKEND_DIR`,
   mặc định `<workspace>/backend`); không chép script nào giữa hai repo. Riêng job `promote` của `images.yml` không chạy script backend nào:
   bước của nó viết ngay trong workflow, chỉ source `.backend/deploy/ci/common.sh` để dùng `yq_` (yq theo `YQ_IMAGE` ghim digest trong
-  `Makefile` của backend), `promote_open_pr` và `promote_image_row`, rồi chỉ ghi khối `image` của `envs/stg/images/web.yaml` trên nhánh `bot/promote-stg-web`
-  của `svp-gitops` và bật auto-merge cho PR. Job `build-nopush`, `build`, `merge`, `sign` gọi composite action `image-leg`, `image-index`,
+  `Makefile` của backend), `promote_open_pr`, `promote_image_row` và `promote_merge`, rồi chỉ ghi khối `image` của
+  `envs/stg/images/web.yaml` trên nhánh `bot/promote-stg-web` của `svp-gitops` và để `promote_merge` merge PR (auto-merge, merge
+  trực tiếp khi auto-merge không kích). Job `build-nopush`, `build`, `merge`, `sign` gọi composite action `image-leg`, `image-index`,
   `image-sign` của backend (`uses: ./.backend/.github/actions/<tên>` sau `make backend-checkout`, input `code-root` là checkout của repo
   này), cùng action mà `images.yml` của backend gọi; không chép action nào sang đây. Bước của composite action chạy trong job gọi nó, nên
   chữ ký và build provenance (bước `actions/attest` trong `image-sign`, sau chữ ký và `vuln`) mang identity `images.yml` của repo này.
