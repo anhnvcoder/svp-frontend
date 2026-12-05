@@ -36,9 +36,9 @@ allowBuilds:
 # standalone server of the image.
 ignoredOptionalDependencies:
   - sharp
-# Patched versions of packages that only @lhci/cli (make lighthouse) pulls in, while its own dependencies still accept
-# the vulnerable ones; none of them reaches the web image. Each is scoped to the parent that asks for it, so no other
-# dependent moves with it.
+# Patched versions of packages that only dev tooling (@lhci/cli of make lighthouse, eslint) pulls in, while its own
+# dependencies still accept the vulnerable ones; none of them reaches the web image. Each is scoped to the parent that
+# asks for it, so no other dependent moves with it.
 
 # A key names the parent without a version: pnpm silently skips an override whose parent version no longer matches,
 # which would lose the fix with a green frozen install. The child carries the range of requests that no fixed release
@@ -49,6 +49,9 @@ overrides:
   # publishing provenance; express 4 (lhci's server) asks for ~1.20.5, which the fix satisfies. The override keeps the
   # fixed version from sliding back while express still accepts the vulnerable ones.
   "express>body-parser@<1.20.9": 1.20.9
+  # CVE-2026-137199: fixed in 7.1.0, a minor of the same 7.x line with the same dependencies; eslint (a development
+  # dependency, never in the image) asks for ^7.0.6, which the fix satisfies.
+  "eslint>cross-spawn@<7.1.1": 7.1.1
 minimumReleaseAgeExclude:
   # Renovate security update: next@16.4.5
   - next@16.4.5

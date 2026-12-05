@@ -4,4 +4,49 @@
 # fails until it is renewed or removed, with its rule in .grype.yaml if it has one.
 
 # grype leaves out only the rules of .grype.yaml, each one entry of this file (the same id and package version).
-vulnerabilities: []
+vulnerabilities:
+  - id: CVE-2026-107493
+    statement: Fixed in Debian 13 libssl3t64 3.5.10-1~deb13u1, but the latest gcr.io/distroless/nodejs26-debian13 build still ships 3.5.9. Node does not load it (it runs its own bundled OpenSSL; /proc/self/maps of the image shows no libssl), so the Debian library is not reached; the bundled OpenSSL is 3.5.9 as well and moves only with a Node release. Remove when distroless rebuilds.
+    expired_at: 2026-12-19
+    purls:
+      - pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1
+  - id: CVE-2026-107494
+    statement: Fixed in Debian 13 libssl3t64 3.5.10-1~deb13u1, but the latest gcr.io/distroless/nodejs26-debian13 build still ships 3.5.9. Node does not load it (it runs its own bundled OpenSSL; /proc/self/maps of the image shows no libssl), so the Debian library is not reached; the bundled OpenSSL is 3.5.9 as well and moves only with a Node release. Remove when distroless rebuilds.
+    expired_at: 2026-12-19
+    purls:
+      - pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1
+  - id: CVE-2026-107496
+    statement: Fixed in Debian 13 libssl3t64 3.5.10-1~deb13u1, but the latest gcr.io/distroless/nodejs26-debian13 build still ships 3.5.9. Node does not load it (it runs its own bundled OpenSSL; /proc/self/maps of the image shows no libssl), so the Debian library is not reached; the bundled OpenSSL is 3.5.9 as well and moves only with a Node release. Remove when distroless rebuilds.
+    expired_at: 2026-12-19
+    purls:
+      - pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1
+  - id: CVE-2026-121482
+    statement: Fixed in Debian 13 libssl3t64 3.5.10-1~deb13u1, but the latest gcr.io/distroless/nodejs26-debian13 build still ships 3.5.9. Node does not load it (it runs its own bundled OpenSSL; /proc/self/maps of the image shows no libssl), so the Debian library is not reached; the bundled OpenSSL is 3.5.9 as well and moves only with a Node release. Remove when distroless rebuilds.
+    expired_at: 2026-12-19
+    purls:
+      - pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1
+  - id: CVE-2026-124709
+    statement: Fixed in Debian 13 libssl3t64 3.5.10-1~deb13u1, but the latest gcr.io/distroless/nodejs26-debian13 build still ships 3.5.9. Node does not load it (it runs its own bundled OpenSSL; /proc/self/maps of the image shows no libssl), so the Debian library is not reached; the bundled OpenSSL is 3.5.9 as well and moves only with a Node release. Remove when distroless rebuilds.
+    expired_at: 2026-12-19
+    purls:
+      - pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1
+  - id: CVE-2026-84786
+    statement: Fixed in Debian 13 libssl3t64 3.5.10-1~deb13u1, but the latest gcr.io/distroless/nodejs26-debian13 build still ships 3.5.9. Node does not load it (it runs its own bundled OpenSSL; /proc/self/maps of the image shows no libssl), so the Debian library is not reached; the bundled OpenSSL is 3.5.9 as well and moves only with a Node release. Remove when distroless rebuilds.
+    expired_at: 2026-12-19
+    purls:
+      - pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1
+  - id: CVE-2026-88823
+    statement: Fixed in Debian 13 libssl3t64 3.5.10-1~deb13u1, but the latest gcr.io/distroless/nodejs26-debian13 build still ships 3.5.9. Node does not load it (it runs its own bundled OpenSSL; /proc/self/maps of the image shows no libssl), so the Debian library is not reached; the bundled OpenSSL is 3.5.9 as well and moves only with a Node release. Remove when distroless rebuilds.
+    expired_at: 2026-12-19
+    purls:
+      - pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1
+  - id: CVE-2026-95691
+    statement: Fixed in Debian 13 libssl3t64 3.5.10-1~deb13u1, but the latest gcr.io/distroless/nodejs26-debian13 build still ships 3.5.9. Node does not load it (it runs its own bundled OpenSSL; /proc/self/maps of the image shows no libssl), so the Debian library is not reached; the bundled OpenSSL is 3.5.9 as well and moves only with a Node release. Remove when distroless rebuilds.
+    expired_at: 2026-12-19
+    purls:
+      - pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1
+  - id: CVE-2026-95692
+    statement: Fixed in Debian 13 libssl3t64 3.5.10-1~deb13u1, but the latest gcr.io/distroless/nodejs26-debian13 build still ships 3.5.9. Node does not load it (it runs its own bundled OpenSSL; /proc/self/maps of the image shows no libssl), so the Debian library is not reached; the bundled OpenSSL is 3.5.9 as well and moves only with a Node release. Remove when distroless rebuilds.
+    expired_at: 2026-12-19
+    purls:
+      - pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1
